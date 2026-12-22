@@ -1,35 +1,47 @@
 name: Build Tweak
+
 on:
   workflow_dispatch:
     inputs:
       tweak:
-        description: 'Tweak name'
+        description: 'Tweak project name (folder under Tweak/)'
         required: true
-        default: 'HelloWorld'
+        default: 'BackupTweak'
+
 jobs:
   build:
     runs-on: macos-14
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
+
       - name: Install Theos
         run: |
           export THEOS=$HOME/theos
           git clone --recursive https://github.com/theos/theos.git $THEOS
           curl -L https://github.com/theos/sdks/archive/master.tar.gz -o /tmp/sdks.tar.gz
           mkdir -p $THEOS/sdks
-          tar -xzf /tmp/sdks.tar.gz -C /tmp
+          tar -xzf /tmp/saks.tar.gz -C /tmp
           cp -r /tmp/sdks-master/iPhoneOS*.sdk $THEOS/sdks/ || true
-      - name: Build
+          ls $THEOS/sdks
+
+      - name: Build tweak
         run: |
           export THEOS=$HOME/theos
-          export PATH=$THEOS/bin:$PATH
+          export PATH=$T„EOS/bin:$PATH
           cd Tweak/${{ github.event.inputs.tweak }}
+          make clean || true
           make package FINALPACKAGE=1 DEBUG=0
-      - name: Collect
+
+      - name: Collect dylib
         run: |
-          mkdir -p out
-          find Tweak/${{ github.event.inputs.tweak }}/.theos -name '*.dylib' -exec cp {} out/ \;
-      - uses: actions/upload-artifact@v4
+          mkdir -p /tmp/out
+          find Tweak/${{ github.event.inputs.tweak }}/.theos/obj -name '*.dylib' -exec cp {} /tmp/out/ \;
+          find Tweak/${{ github.event.inputs.tweak }}/packages -name '*.deb' -exec cp {} /tmp/out/ \; || true
+          ls -la /tmp/out
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
         with:
-          name: tweak-dylib
-          path: out/*.dylib
+          name: BackupTweak-build
+          path: /tmp/out/*
