@@ -1,0 +1,9 @@
+Package: com.mr.backuptweak
+Name: BackupTweak
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Description: 通用文件备份插件 - 自动备份被写入/删除的文件
+Maintainer: mr
+Author: mr
+Section: Tweaks
+Depends: mobilesubstrate
