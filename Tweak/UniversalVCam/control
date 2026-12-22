@@ -1,0 +1,9 @@
+Package: com.mr.universalvcam
+Name: UniversalVCam
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Description: 通用虚拟视频插件，支持任意 App 的摄像头画面替换
+Maintainer: mr
+Author: mr
+Section: Tweaks
+Depends: mobilesubstrate
